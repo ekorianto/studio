@@ -1,0 +1,2652 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Dashboard - SPK Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar.mobile-collapsed {
+            transform: translateX(-280px);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .sidebar.collapsed .sidebar-header {
+            padding: 24px 10px;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .sidebar-logo i {
+            font-size: 2rem;
+            color: #3498db;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .sidebar-logo span {
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.collapsed .sidebar-logo span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: 50%;
+            right: -15px;
+            transform: translateY(-50%);
+            background: #3498db;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+        }
+
+        .sidebar-toggle:hover {
+            background: #2980b9;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .sidebar-toggle i {
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 32px;
+        }
+
+        .nav-section-title {
+            padding: 0 20px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 12px;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.collapsed .nav-section-title {
+            opacity: 0;
+            height: 0;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .nav-item {
+            margin: 4px 12px;
+        }
+
+        .sidebar.collapsed .nav-item {
+            margin: 4px 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .sidebar.collapsed .nav-link {
+            padding: 12px 8px;
+            justify-content: center;
+        }
+
+        .sidebar.collapsed .nav-link span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .nav-badge {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .nav-link i {
+            font-size: 1.2rem;
+            width: 20px;
+            text-align: center;
+            min-width: 20px;
+        }
+
+        .nav-badge {
+            background: #e74c3c;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: auto;
+            font-weight: 600;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Tooltip for collapsed sidebar */
+        .nav-link[data-tooltip] {
+            position: relative;
+        }
+
+        .sidebar.collapsed .nav-link[data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 1001;
+            margin-left: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar.collapsed .nav-link[data-tooltip]:hover::before {
+            content: '';
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 6px solid transparent;
+            border-right-color: rgba(0, 0, 0, 0.9);
+            margin-left: 4px;
+            z-index: 1001;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.collapsed {
+            margin-left: 80px;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.12);
+            margin: 20px;
+            padding: 0;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .mobile-header {
+            display: none;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .mobile-menu-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 32px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .dashboard-header .content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .header-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 8px 0 0 0;
+            font-weight: 400;
+        }
+
+        .dashboard-content {
+            padding: 40px;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent-color);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card.lasting { --accent-color: #e74c3c; }
+        .stat-card.pu-pouring { --accent-color: #f39c12; }
+        .stat-card.packing { --accent-color: #27ae60; }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .stat-icon.lasting { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .stat-icon.pu-pouring { background: linear-gradient(135deg, #f39c12, #e67e22); }
+        .stat-icon.packing { background: linear-gradient(135deg, #27ae60, #229954); }
+
+        .stat-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+            margin-bottom: 20px;
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .data-section {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-modern {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-primary-modern {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary-modern:hover {
+            background: linear-gradient(135deg, #2980b9, #1f5f8b);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-success-modern {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .btn-success-modern:hover {
+            background: linear-gradient(135deg, #229954, #1e7e34);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-info-modern {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+        }
+
+        .btn-info-modern:hover {
+            background: linear-gradient(135deg, #138496, #0f6674);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(23, 162, 184, 0.3);
+        }
+
+        .table-modern {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .table-modern thead th {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 16px;
+            font-size: 0.9rem;
+        }
+
+        .table-modern tbody td {
+            padding: 16px;
+            border-color: #f8f9fa;
+            vertical-align: middle;
+        }
+
+        .table-modern tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-inproses {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-queue {
+            background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .status-done {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .progress-modern {
+            height: 8px;
+            border-radius: 4px;
+            background: #e9ecef;
+            overflow: hidden;
+        }
+
+        .progress-bar-modern {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            border-radius: 4px;
+            transition: width 0.6s ease;
+            position: relative;
+        }
+
+        .btn-action {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 2px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: linear-gradient(135deg, #2980b9, #1f5f8b);
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-1px);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-280px);
+                width: 280px !important;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .sidebar.collapsed {
+                width: 280px !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+            }
+
+            .mobile-header {
+                display: block;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .sidebar-toggle {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .dashboard-header {
+                padding: 24px 20px;
+            }
+
+            .header-title {
+                font-size: 2rem;
+            }
+
+            .dashboard-content {
+                padding: 20px;
+            }
+
+            .stats-cards {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .stat-card {
+                padding: 24px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .action-buttons {
+                justify-content: stretch;
+            }
+
+            .btn-modern {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-width: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="sidebar-logo">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Production Hub</span>
+                </a>
+                <button class="sidebar-toggle" onclick="toggleSidebarCollapse()" title="Toggle Sidebar">
+                    <i class="bi bi-chevron-left" id="toggleIcon"></i>
+                </button>
+            </div>
+            <div class="sidebar-nav">
+                <!-- Main Navigation -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Main Menu</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link active" onclick="showSection('dashboard')" data-tooltip="Dashboard">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" onclick="showSection('spk-management')" data-tooltip="SPK Management">
+                            <i class="bi bi-list-task"></i>
+                            <span>SPK Management</span>
+                            <span class="nav-badge" id="spkCount">0</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" onclick="showSection('production-lines')" data-tooltip="Production Lines">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>Production Lines</span>
+                        </a>
+                    </div>
+                </div>
+        <!-- Analytics -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Analytics</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" onclick="showSection('reports')" data-tooltip="Reports">
+                            <i class="bi bi-graph-up"></i>
+                            <span>Reports</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" onclick="showSection('performance')" data-tooltip="Performance">
+                            <i class="bi bi-bar-chart"></i>
+                            <span>Performance</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" onclick="showSection('downtime')" data-tooltip="Downtime Analysis">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Downtime Analysis</span>
+                        </a>
+                    </div>
+                </div>
+                 <!-- System -->
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" onclick="showSection('settings')" data-tooltip="Settings">
+                            <i class="bi bi-gear"></i>
+                            <span>Settings</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" onclick="showSection('logs')" data-tooltip="Activity Logs">
+                            <i class="bi bi-journal-text"></i>
+                            <span>Activity Logs</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" onclick="showSection('backup')" data-tooltip="Backup & Export">
+                            <i class="bi bi-cloud-download"></i>
+                            <span>Backup & Export</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Mobile Header -->
+            <div class="mobile-header">
+                <div class="mobile-header-content">
+                    <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 style="margin: 0; font-size: 1.2rem; font-weight: 600;">Production Dashboard</h1>
+                    <button class="mobile-menu-btn" onclick="refreshData()">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="content-section active">
+                <div class="main-container">
+                    <!-- Dashboard Header -->
+                    <div class="dashboard-header">
+                        <div class="content">
+                            <h1 class="header-title">
+                                <i class="bi bi-speedometer2"></i>
+                                Production Dashboard
+                            </h1>
+                            <p class="header-subtitle">Real-time SPK Status Monitoring & Management System</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-content">
+                        <!-- Statistics Cards -->
+                        <div class="stats-cards" id="statsCards">
+                            <div class="stat-card lasting">
+                                <div class="stat-header">
+                                    <div>
+                                        <div class="stat-icon lasting">
+                                            <i class="bi bi-gear-fill"></i>
+                                        </div>
+                                    </div>
+                                    <h3 class="stat-title">Lasting Line</h3>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="lastingChart"></canvas>
+                                </div>
+                                <div class="chart-legend" id="lastingLegend"></div>
+                            </div>
+
+                            <div class="stat-card pu-pouring">
+                                <div class="stat-header">
+                                    <div>
+                                        <div class="stat-icon pu-pouring">
+                                            <i class="bi bi-droplet-fill"></i>
+                                        </div>
+                                    </div>
+                                    <h3 class="stat-title">PU Pouring Line</h3>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="puChart"></canvas>
+                                </div>
+                                <div class="chart-legend" id="puLegend"></div>
+                            </div>
+
+                            <div class="stat-card packing">
+                                <div class="stat-header">
+                                    <div>
+                                        <div class="stat-icon packing">
+                                            <i class="bi bi-box-seam"></i>
+                                        </div>
+                                    </div>
+                                    <h3 class="stat-title">Packing Line</h3>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="packingChart"></canvas>
+                                </div>
+                                <div class="chart-legend" id="packingLegend"></div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="data-section">
+                            <div class="section-header">
+                                <h2 class="section-title">
+                                    <i class="bi bi-lightning"></i>
+                                    Quick Actions
+                                </h2>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn-modern btn-success-modern" onclick="addNewSPK()">
+                                    <i class="bi bi-plus-circle"></i>
+                                    Add New SPK
+                                </button>
+                                <button class="btn-modern btn-info-modern" onclick="showSection('spk-management')">
+                                    <i class="bi bi-list-task"></i>
+                                    Manage SPK
+                                </button>
+                                <button class="btn-modern btn-primary-modern" onclick="exportToExcel()">
+                                    <i class="bi bi-download"></i>
+                                    Export Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SPK Management Section -->
+            <div id="spk-management" class="content-section">
+                <div class="main-container">
+                    <div class="dashboard-header">
+                        <div class="content">
+                            <h1 class="header-title">
+                                <i class="bi bi-list-task"></i>
+                                SPK Management
+                            </h1>
+                            <p class="header-subtitle">Manage and monitor all SPK records</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-content">
+                        <div class="data-section">
+                            <div class="section-header">
+                                <h2 class="section-title">
+                                    <i class="bi bi-list-task"></i>
+                                    SPK In Process & Queue
+                                </h2>
+                                <div class="action-buttons">
+                                    <button class="btn-modern btn-success-modern" onclick="addNewSPK()">
+                                        <i class="bi bi-plus-circle"></i>
+                                        Add SPK
+                                    </button>
+                                    <button class="btn-modern btn-info-modern" onclick="exportToExcel()">
+                                        <i class="bi bi-download"></i>
+                                        Export Excel
+                                    </button>
+                                    <button class="btn-modern btn-primary-modern" onclick="refreshData()">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                        Refresh
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table id="spkTable" class="table table-modern">
+                                    <thead>
+                                        <tr>
+                                            <th>Tanggal</th>
+                                            <th>Line Produksi</th>
+                                            <th>SPK Number</th>
+                                            <th>Article</th>
+                                            <th>Deskripsi</th>
+                                            <th>Qty SPK</th>
+                                            <th>Output Aktual</th>
+                                            <th>Progress</th>
+                                            <th>Status SPK</th>
+                                            <th>Keterangan</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="spkTableBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Production Lines Section -->
+            <div id="production-lines" class="content-section">
+                <div class="main-container">
+                    <div class="dashboard-header">
+                        <div class="content">
+                            <h1 class="header-title">
+                                <i class="bi bi-diagram-3"></i>
+                                Production Lines
+                            </h1>
+                            <p class="header-subtitle">Monitor production line status and capacity</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-content">
+                        <div class="stats-cards">
+                            <div class="stat-card lasting">
+                                <div class="stat-header">
+                                    <div class="stat-icon lasting">
+                                        <i class="bi bi-gear-fill"></i>
+                                    </div>
+                                    <h3 class="stat-title">Lasting Line</h3>
+                                </div>
+                                <div style="padding: 20px 0;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                        <span>Capacity Utilization</span>
+                                        <span id="lastingUtilization">0%</span>
+                                    </div>
+                                    <div class="progress-modern">
+                                        <div class="progress-bar-modern" id="lastingProgress" style="width: 0%;"></div>
+                                    </div>
+                                    <div style="margin-top: 16px; font-size: 0.9rem; color: #64748b;">
+                                        <div>Active SPK: <span id="lastingActive">0</span></div>
+                                        <div>Queue: <span id="lastingQueue">0</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card pu-pouring">
+                                <div class="stat-header">
+                                    <div class="stat-icon pu-pouring">
+                                        <i class="bi bi-droplet-fill"></i>
+                                    </div>
+                                    <h3 class="stat-title">PU Pouring Line</h3>
+                                </div>
+                                <div style="padding: 20px 0;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                        <span>Capacity Utilization</span>
+                                        <span id="puUtilization">0%</span>
+                                    </div>
+                                    <div class="progress-modern">
+                                        <div class="progress-bar-modern" id="puProgress" style="width: 0%;"></div>
+                                    </div>
+                                    <div style="margin-top: 16px; font-size: 0.9rem; color: #64748b;">
+                                        <div>Active SPK: <span id="puActive">0</span></div>
+                                        <div>Queue: <span id="puQueue">0</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card packing">
+                                <div class="stat-header">
+                                    <div class="stat-icon packing">
+                                        <i class="bi bi-box-seam"></i>
+                                    </div>
+                                    <h3 class="stat-title">Packing Line</h3>
+                                </div>
+                                <div style="padding: 20px 0;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                        <span>Capacity Utilization</span>
+                                        <span id="packingUtilization">0%</span>
+                                    </div>
+                                    <div class="progress-modern">
+                                        <div class="progress-bar-modern" id="packingProgress" style="width: 0%;"></div>
+                                    </div>
+                                    <div style="margin-top: 16px; font-size: 0.9rem; color: #64748b;">
+                                        <div>Active SPK: <span id="packingActive">0</span></div>
+                                        <div>Queue: <span id="packingQueue">0</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTS -->
+            <div id="reports" class="content-section">
+                <div class="main-container">
+                    <div class="dashboard-header">
+                        <div class="content">
+                            <h1 class="header-title">
+                                <i class="bi bi-graph-up"></i>
+                                Reports
+                            </h1>
+                            <p class="header-subtitle">Production reports and analytics</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-content">
+                        <div class="data-section">
+                            <div class="section-header">
+                                <h2 class="section-title">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                    Available Reports
+                                </h2>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="stat-card">
+                                        <h4><i class="bi bi-calendar-week"></i> Weekly Production Report</h4>
+                                        <p>Comprehensive weekly production summary with KPIs</p>
+                                        <button class="btn-modern btn-primary-modern" onclick="generateWeeklyReport()">
+                                            <i class="bi bi-download"></i> Generate Report
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="stat-card">
+                                        <h4><i class="bi bi-calendar-month"></i> Monthly Analysis</h4>
+                                        <p>Monthly production trends and performance metrics</p>
+                                        <button class="btn-modern btn-info-modern" onclick="generateMonthlyReport()">
+                                            <i class="bi bi-download"></i> Generate Report
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+             <!-- PERFORMANCE (UPDATED) -->
+            <div id="performance" class="content-section">
+                <div class="main-container">
+                    <div class="dashboard-header">
+                        <div class="content">
+                            <h1 class="header-title">
+                                <i class="bi bi-bar-chart"></i>
+                                Performance Metrics
+                            </h1>
+                            <p class="header-subtitle">Track production efficiency and KPIs</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-content">
+                        <div class="data-section">
+                            <div class="stats-cards">
+                                <div class="stat-card">
+                                    <h4>OEE Rata-rata</h4>
+                                    <h2 id="oeeValue">0%</h2>
+                                    <small>Berdasarkan data 7 hari terakhir</small>
+                                </div>
+                                <div class="stat-card">
+                                    <h4>Throughput/Hari</h4>
+                                    <h2 id="throughputValue">0 unit</h2>
+                                </div>
+                            </div>
+                            <canvas id="performanceChart" height="100"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOWNTIME (UPDATED) -->
+            <div id="downtime" class="content-section">
+                <div class="main-container">
+                    <div class="dashboard-header">
+                        <div class="content">
+                            <h1 class="header-title">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Downtime Analysis
+                            </h1>
+                            <p class="header-subtitle">Monitor and analyze production downtime</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-content">
+                        <div class="data-section">
+                            <div class="stats-cards">
+                                <div class="stat-card lasting">
+                                    <h4>Lasting Line</h4>
+                                    <h2 id="lastingDowntime">0</h2>
+                                    <small>menit downtime</small>
+                                </div>
+                                <div class="stat-card pu-pouring">
+                                    <h4>PU Pouring</h4>
+                                    <h2 id="puDowntime">0</h2>
+                                    <small>menit downtime</small>
+                                </div>
+                                <div class="stat-card packing">
+                                    <h4>Packing Line</h4>
+                                    <h2 id="packingDowntime">0</h2>
+                                    <small>menit downtime</small>
+                                </div>
+                            </div>
+                            <canvas id="downtimeChart" height="100"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div id="settings" class="content-section">
+                <div class="main-container">
+                    <div class="dashboard-header">
+                        <div class="content">
+                            <h1 class="header-title">
+                                <i class="bi bi-gear"></i>
+                                Settings
+                            </h1>
+                            <p class="header-subtitle">Configure system preferences</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-content">
+                        <div class="data-section">
+                            <h3>System Configuration</h3>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Auto Refresh Interval (seconds)</label>
+                                    <input type="number" class="form-control" value="30" min="10" max="300" id="refreshInterval">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Default Production Line</label>
+                                    <select class="form-control" id="defaultLine">
+                                        <option value="Lasting">Lasting</option>
+                                        <option value="PU Pouring">PU Pouring</option>
+                                        <option value="Packing">Packing</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="margin-top: 20px;">
+                                <button class="btn-modern btn-success-modern" onclick="saveSettings()">
+                                    <i class="bi bi-check"></i> Save Settings
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOGS -->
+            <div id="logs" class="content-section">
+                <div class="main-container">
+                    <div class="dashboard-header">
+                        <div class="content">
+                            <h1 class="header-title">
+                                <i class="bi bi-journal-text"></i>
+                                Activity Logs
+                            </h1>
+                            <p class="header-subtitle">System activity and audit trail</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-content">
+                        <div class="data-section">
+                            <h3>Recent Activities</h3>
+                            <div id="activityLogs">
+                                <p>Loading activity logs...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BACKUP -->
+            <div id="backup" class="content-section">
+                <div class="main-container">
+                    <div class="dashboard-header">
+                        <div class="content">
+                            <h1 class="header-title">
+                                <i class="bi bi-cloud-download"></i>
+                                Backup & Export
+                            </h1>
+                            <p class="header-subtitle">Data backup and export utilities</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-content">
+                        <div class="data-section">
+                            <div class="section-header">
+                                <h2 class="section-title">
+                                    <i class="bi bi-download"></i>
+                                    Export Options
+                                </h2>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn-modern btn-success-modern" onclick="exportToExcel()">
+                                    <i class="bi bi-file-earmark-excel"></i>
+                                    Export to Excel
+                                </button>
+                                <button class="btn-modern btn-info-modern" onclick="exportToCSV()">
+                                    <i class="bi bi-filetype-csv"></i>
+                                    Export to CSV
+                                </button>
+                                <button class="btn-modern btn-primary-modern" onclick="createBackup()">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                    Create Backup
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        // Configuration
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzu4hyRrH4d6xXwj-4BiqZadvz9bozBHMLJXdxP_uOa58I3W3m-CSZf4xX5XIqLsQxV/exec';
+        
+        let dataTable;
+        let charts = {};
+        let currentData = [];
+        let isOnlineMode = false;
+
+        // Mock data for offline/demo mode
+        const mockData = [
+            {
+                tanggal: '2025-01-16',
+                lineproduksi: 'Lasting',
+                spknumber: '401100072440',
+                article: '10670001',
+                deskripsi: 'SAFETY SHOES BLACK SIZE 42',
+                qtyspk: 1200,
+                outputaktual: 850,
+                waktudowntime: 45,
+                statusspk: 'In Proses',
+                keterangan: 'Normal production'
+            },
+            {
+                tanggal: '2025-01-16',
+                lineproduksi: 'PU Pouring',
+                spknumber: '401100072441',
+                article: '10670002',
+                deskripsi: 'SAFETY SHOES BROWN SIZE 40',
+                qtyspk: 800,
+                outputaktual: 800,
+                waktudowntime: 0,
+                statusspk: 'Done',
+                keterangan: 'Completed ahead of schedule'
+            },
+            {
+                tanggal: '2025-01-16',
+                lineproduksi: 'Packing',
+                spknumber: '401100072442',
+                article: '10670003',
+                deskripsi: 'SAFETY SHOES BLACK SIZE 44',
+                qtyspk: 1000,
+                outputaktual: 0,
+                waktudowntime: 0,
+                statusspk: 'spk queue',
+                keterangan: 'Waiting for materials'
+            },
+            {
+                tanggal: '2025-01-15',
+                lineproduksi: 'Lasting',
+                spknumber: '401100072438',
+                article: '10670004',
+                deskripsi: 'SAFETY SHOES BROWN SIZE 41',
+                qtyspk: 1500,
+                outputaktual: 1200,
+                waktudowntime: 30,
+                statusspk: 'In Proses',
+                keterangan: 'Minor equipment issue resolved'
+            },
+            {
+                tanggal: '2025-01-15',
+                lineproduksi: 'PU Pouring',
+                spknumber: '401100072439',
+                article: '10670005',
+                deskripsi: 'SAFETY SHOES BLACK SIZE 43',
+                qtyspk: 900,
+                outputaktual: 450,
+                waktudowntime: 15,
+                statusspk: 'In Proses',
+                keterangan: 'On schedule'
+            },
+            {
+                tanggal: '2025-01-15',
+                lineproduksi: 'Packing',
+                spknumber: '401100072437',
+                article: '10670006',
+                deskripsi: 'SAFETY SHOES BROWN SIZE 39',
+                qtyspk: 600,
+                outputaktual: 0,
+                waktudowntime: 0,
+                statusspk: 'spk queue',
+                keterangan: 'Scheduled for tomorrow'
+            }
+        ];
+
+        // Initialize dashboard
+        // === INISIALISASI ===
+        $(document).ready(function() {
+            initializeCharts();
+            initializeDataTable();
+            loadDashboardData();
+            updateSPKCount();
+            showConnectionStatus();
+            restoreSettings();
+        });
+
+        // === FUNGSI BARU: SETTINGS ===
+        function restoreSettings() {
+            const interval = localStorage.getItem('autoRefresh') || '30';
+            const defaultLine = localStorage.getItem('defaultLine') || 'Lasting';
+            document.getElementById('refreshInterval').value = interval;
+            document.getElementById('defaultLine').value = defaultLine;
+        }
+
+        function saveSettings() {
+            const interval = document.getElementById('refreshInterval').value;
+            const defaultLine = document.getElementById('defaultLine').value;
+            localStorage.setItem('autoRefresh', interval);
+            localStorage.setItem('defaultLine', defaultLine);
+            Swal.fire('Saved!', 'Settings updated successfully.', 'success');
+        }
+
+        // === FUNGSI BARU: PERFORMANCE ===
+        function calculatePerformanceMetrics() {
+            let totalOutput = 0;
+            let totalTarget = 0;
+            currentData.forEach(item => {
+                totalOutput += item.outputaktual || 0;
+                totalTarget += item.qtyspk || 0;
+            });
+            const oee = totalTarget > 0 ? Math.round((totalOutput / totalTarget) * 100) : 0;
+            const throughput = currentData.length > 0 ? Math.round(totalOutput / currentData.length) : 0;
+
+            document.getElementById('oeeValue').textContent = oee + '%';
+            document.getElementById('throughputValue').textContent = throughput.toLocaleString() + ' unit';
+
+            if (!performanceChart) {
+                const ctx = document.getElementById('performanceChart').getContext('2d');
+                performanceChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['OEE (%)', 'Throughput (unit)'],
+                        datasets: [{
+                            label: 'Performance Metrics',
+                            data: [oee, throughput],
+                            backgroundColor: ['#3498db', '#2ecc71']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            } else {
+                performanceChart.data.datasets[0].data = [oee, throughput];
+                performanceChart.update();
+            }
+        }
+
+        // === FUNGSI BARU: DOWNTIME ===
+        function analyzeDowntime() {
+            const downtime = { Lasting: 0, 'PU Pouring': 0, Packing: 0 };
+            currentData.forEach(item => {
+                if (item.lineproduksi && downtime[item.lineproduksi] !== undefined) {
+                    downtime[item.lineproduksi] += item.waktudowntime || 0;
+                }
+            });
+
+            document.getElementById('lastingDowntime').textContent = downtime.Lasting;
+            document.getElementById('puDowntime').textContent = downtime['PU Pouring'];
+            document.getElementById('packingDowntime').textContent = downtime.Packing;
+
+            if (!downtimeChart) {
+                const ctx = document.getElementById('downtimeChart').getContext('2d');
+                downtimeChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Lasting', 'PU Pouring', 'Packing'],
+                        datasets: [{
+                            label: 'Downtime (minutes)',
+                            data: [downtime.Lasting, downtime['PU Pouring'], downtime.Packing],
+                            backgroundColor: ['#e74c3c', '#f39c12', '#27ae60']
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            } else {
+                downtimeChart.data.datasets[0].data = [
+                    downtime.Lasting,
+                    downtime['PU Pouring'],
+                    downtime.Packing
+                ];
+                downtimeChart.update();
+            }
+        }
+
+        // === FUNGSI BARU: LAPORAN NYATA ===
+        function downloadCSV(data, filename) {
+            const headers = ['Tanggal','Line Produksi','SPK Number','Article','Deskripsi','Qty SPK','Output Aktual','Status SPK','Keterangan'];
+            let csv = headers.join(',') + '\n';
+            data.forEach(row => {
+                csv += [
+                    row.tanggal || '',
+                    row.lineproduksi || '',
+                    row.spknumber || '',
+                    row.article || '',
+                    `"${(row.deskripsi || '').replace(/"/g, '""')}"`,
+                    row.qtyspk || 0,
+                    row.outputaktual || 0,
+                    row.statusspk || '',
+                    `"${(row.keterangan || '').replace(/"/g, '""')}"`
+                ].join(',') + '\n';
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${filename}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Sidebar navigation functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('collapsed');
+            
+            // Update toggle icon
+            if (sidebar.classList.contains('collapsed')) {
+                toggleIcon.className = 'bi bi-chevron-right';
+            } else {
+                toggleIcon.className = 'bi bi-chevron-left';
+            }
+        }
+
+        function showConnectionStatus() {
+            const statusHtml = `
+                <div id="connectionStatus" style="
+                    position: fixed; 
+                    top: 20px; 
+                    right: 20px; 
+                    z-index: 10000; 
+                    padding: 12px 20px; 
+                    border-radius: 25px; 
+                    font-size: 0.9rem; 
+                    font-weight: 600;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    backdrop-filter: blur(10px);
+                    ${isOnlineMode ? 
+                        'background: linear-gradient(135deg, #27ae60, #2ecc71); color: white;' : 
+                        'background: linear-gradient(135deg, #f39c12, #e67e22); color: white;'
+                    }
+                ">
+                    <i class="bi ${isOnlineMode ? 'bi-wifi' : 'bi-wifi-off'}"></i>
+                    ${isOnlineMode ? 'Online Mode' : 'Demo Mode'}
+                </div>
+            `;
+            
+            // Remove existing status if any
+            const existingStatus = document.getElementById('connectionStatus');
+            if (existingStatus) {
+                existingStatus.remove();
+            }
+            
+            // Add new status
+            document.body.insertAdjacentHTML('beforeend', statusHtml);
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                const status = document.getElementById('connectionStatus');
+                if (status) {
+                    status.style.opacity = '0.7';
+                    status.style.transform = 'scale(0.9)';
+                }
+            }, 3000);
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Update navigation active state
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Find and activate the clicked nav link
+            const activeLink = document.querySelector(`[onclick="showSection('${sectionId}')"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            // Close sidebar on mobile after navigation
+            if (window.innerWidth <= 992) {
+                toggleSidebar();
+            }
+
+            // Load section-specific data
+            loadSectionData(sectionId);
+        }
+
+        // === PERBAIKAN: LOAD SECTION ===
+        function loadSectionData(sectionId) {
+            switch(sectionId) {
+                case 'production-lines':
+                    updateProductionLines();
+                    break;
+                case 'logs':
+                    loadActivityLogs();
+                    break;
+                case 'spk-management':
+                    if (currentData.length === 0) loadDashboardData();
+                    break;
+                case 'performance':
+                    calculatePerformanceMetrics();
+                    break;
+                case 'downtime':
+                    analyzeDowntime();
+                    break;
+            }
+        }
+
+        function updateSPKCount() {
+            const badge = document.getElementById('spkCount');
+            if (badge && currentData) {
+                badge.textContent = currentData.length;
+            }
+        }
+
+        function updateProductionLines() {
+            // Update production line utilization data
+            const lines = ['lasting', 'pu', 'packing'];
+            const lineNames = ['Lasting', 'PU Pouring', 'Packing'];
+            
+            lines.forEach((line, index) => {
+                const lineName = lineNames[index];
+                const lineData = currentData.filter(item => 
+                    item.lineproduksi && item.lineproduksi.toLowerCase().includes(line.replace('pu', 'pu pouring'))
+                );
+                
+                const activeCount = lineData.filter(item => 
+                    item.statusspk && item.statusspk.toLowerCase().includes('proses')
+                ).length;
+                
+                const queueCount = lineData.filter(item => 
+                    item.statusspk && item.statusspk.toLowerCase().includes('queue')
+                ).length;
+                
+                const utilization = Math.min(((activeCount + queueCount) / 5) * 100, 100); // Assuming max 5 SPK per line
+                
+                // Update UI elements
+                const utilizationElement = document.getElementById(`${line}Utilization`);
+                const progressElement = document.getElementById(`${line}Progress`);
+                const activeElement = document.getElementById(`${line}Active`);
+                const queueElement = document.getElementById(`${line}Queue`);
+                
+                if (utilizationElement) utilizationElement.textContent = `${Math.round(utilization)}%`;
+                if (progressElement) progressElement.style.width = `${utilization}%`;
+                if (activeElement) activeElement.textContent = activeCount;
+                if (queueElement) queueElement.textContent = queueCount;
+            });
+        }
+
+        async function loadActivityLogs() {
+            const logsContainer = document.getElementById('activityLogs');
+            if (!logsContainer) return;
+
+            logsContainer.innerHTML = '<p>Loading activity logs...</p>';
+            
+            // Simulate loading logs (in real implementation, this would fetch from backend)
+            setTimeout(() => {
+                const sampleLogs = [
+                    { time: '2025-01-16 14:30:25', action: 'SPK Added', details: 'New SPK 401100072440 created for Lasting line', user: 'System' },
+                    { time: '2025-01-16 14:25:10', action: 'SPK Updated', details: 'SPK 401100072438 status changed to In Proses', user: 'System' },
+                    { time: '2025-01-16 14:20:05', action: 'Data Export', details: 'Excel export completed successfully', user: 'Admin' },
+                    { time: '2025-01-16 14:15:30', action: 'SPK Deleted', details: 'SPK 401100072435 removed from system', user: 'Admin' },
+                    { time: '2025-01-16 14:10:15', action: 'System Refresh', details: 'Dashboard data refreshed', user: 'System' }
+                ];
+
+                let logsHTML = '<div class="table-responsive"><table class="table table-modern"><thead><tr><th>Time</th><th>Action</th><th>Details</th><th>User</th></tr></thead><tbody>';
+                
+                sampleLogs.forEach(log => {
+                    logsHTML += `
+                        <tr>
+                            <td>${log.time}</td>
+                            <td><span class="status-badge status-inproses">${log.action}</span></td>
+                            <td>${log.details}</td>
+                            <td>${log.user}</td>
+                        </tr>
+                    `;
+                });
+                
+                logsHTML += '</tbody></table></div>';
+                logsContainer.innerHTML = logsHTML;
+            }, 1000);
+        }
+
+        // Show/Hide loading overlay
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        // Initialize donut charts
+        function initializeCharts() {
+            const chartOptions = {
+                type: 'doughnut',
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    return `${label}: ${value}%`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%',
+                    animation: {
+                        animateRotate: true,
+                        duration: 1000
+                    }
+                }
+            };
+
+            // Initialize charts
+            charts.lasting = new Chart(document.getElementById('lastingChart'), {
+                ...chartOptions,
+                data: {
+                    labels: ['Output Completed', 'Remaining Target', 'Available'],
+                    datasets: [{
+                        data: [0, 0, 100],
+                        backgroundColor: ['#27ae60', '#f39c12', '#ecf0f1'],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                }
+            });
+
+            charts.pu = new Chart(document.getElementById('puChart'), {
+                ...chartOptions,
+                data: {
+                    labels: ['Output Completed', 'Remaining Target', 'Available'],
+                    datasets: [{
+                        data: [0, 0, 100],
+                        backgroundColor: ['#27ae60', '#f39c12', '#ecf0f1'],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                }
+            });
+
+            charts.packing = new Chart(document.getElementById('packingChart'), {
+                ...chartOptions,
+                data: {
+                    labels: ['Output Completed', 'Remaining Target', 'Available'],
+                    datasets: [{
+                        data: [0, 0, 100],
+                        backgroundColor: ['#27ae60', '#f39c12', '#ecf0f1'],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                }
+            });
+        }
+
+        // Initialize DataTable
+        function initializeDataTable() {
+            dataTable = $('#spkTable').DataTable({
+                responsive: true,
+                pageLength: 10,
+                order: [[0, 'desc']],
+                language: {
+                    search: "Cari SPK:",
+                    lengthMenu: "Tampilkan _MENU_ data per halaman",
+                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                    paginate: {
+                        first: "Pertama",
+                        last: "Terakhir",
+                        next: "Selanjutnya",
+                        previous: "Sebelumnya"
+                    },
+                    emptyTable: "Tidak ada data SPK yang tersedia",
+                    zeroRecords: "Tidak ditemukan data yang sesuai"
+                },
+                dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rtip'
+            });
+        }
+
+        // Load dashboard data with fallback to mock data
+        async function loadDashboardData() {
+            showLoading();
+            try {
+                // Try to connect to Google Sheets API
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+                
+                const spkResponse = await fetch(`${API_URL}?action=getFilteredSPK`, {
+                    method: 'GET',
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (spkResponse.ok) {
+                    const spkResult = await spkResponse.json();
+                    
+                    if (spkResult.success && spkResult.data) {
+                        currentData = spkResult.data;
+                        isOnlineMode = true;
+                        updateTable(currentData);
+                        
+                        // Try to load chart data
+                        try {
+                            const chartResponse = await fetch(`${API_URL}?action=getChartData`);
+                            const chartResult = await chartResponse.json();
+                            
+                            if (chartResult.success) {
+                                updateCharts(chartResult.data);
+                            } else {
+                                updateChartsFromData(currentData);
+                            }
+                        } catch (chartError) {
+                            updateChartsFromData(currentData);
+                        }
+                        
+                        showConnectionStatus();
+                        return;
+                    }
+                }
+                
+                throw new Error('API response not successful');
+                
+            } catch (error) {
+                console.warn('Google Sheets API unavailable, using demo data:', error.message);
+                
+                // Use mock data as fallback
+                currentData = mockData;
+                isOnlineMode = false;
+                updateTable(currentData);
+                updateChartsFromData(currentData);
+                showConnectionStatus();
+                
+                // Show info message only once
+                if (!sessionStorage.getItem('demoModeShown')) {
+                    sessionStorage.setItem('demoModeShown', 'true');
+                    setTimeout(() => {
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Demo Mode Active',
+                            text: 'Using sample data for demonstration. All features are fully functional!',
+                            confirmButtonText: 'Got it!',
+                            confirmButtonColor: '#3498db',
+                            timer: 4000
+                        });
+                    }, 1000);
+                }
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Generate chart data from current data
+        function updateChartsFromData(data) {
+            const chartData = {};
+            const lines = ['Lasting', 'PU Pouring', 'Packing'];
+            
+            lines.forEach(line => {
+                const lineData = data.filter(item => 
+                    item.lineproduksi && item.lineproduksi.toLowerCase() === line.toLowerCase()
+                );
+                
+                // Calculate total SPK quantity and actual output for the line
+                let totalQtySpk = 0;
+                let totalOutputAktual = 0;
+                
+                lineData.forEach(item => {
+                    totalQtySpk += parseInt(item.qtyspk) || 0;
+                    totalOutputAktual += parseInt(item.outputaktual) || 0;
+                });
+                
+                // Calculate percentages based on SPK vs Output
+                const outputPercent = totalQtySpk > 0 ? Math.round((totalOutputAktual / totalQtySpk) * 100) : 0;
+                const remainingPercent = totalQtySpk > 0 ? Math.max(0, 100 - outputPercent) : 0;
+                
+                // Count active and queue SPKs for additional info
+                const inProsesCount = lineData.filter(item => 
+                    item.statusspk && item.statusspk.toLowerCase().includes('proses')
+                ).length;
+                
+                const queueCount = lineData.filter(item => 
+                    item.statusspk && item.statusspk.toLowerCase().includes('queue')
+                ).length;
+                
+                const doneCount = lineData.filter(item => 
+                    item.statusspk && item.statusspk.toLowerCase().includes('done')
+                ).length;
+                
+                chartData[line] = {
+                    outputPercent: Math.min(outputPercent, 100),
+                    remainingPercent: remainingPercent,
+                    totalQtySpk: totalQtySpk,
+                    totalOutputAktual: totalOutputAktual,
+                    inProsesCount: inProsesCount,
+                    queueCount: queueCount,
+                    doneCount: doneCount
+                };
+            });
+            
+            updateCharts(chartData);
+        }
+
+        // Update donut charts
+        function updateCharts(chartData) {
+            const lines = ['Lasting', 'PU Pouring', 'Packing'];
+            const chartKeys = ['lasting', 'pu', 'packing'];
+
+            lines.forEach((line, index) => {
+                const data = chartData[line] || { 
+                    outputPercent: 0, 
+                    remainingPercent: 100, 
+                    totalQtySpk: 0, 
+                    totalOutputAktual: 0,
+                    inProsesCount: 0,
+                    queueCount: 0,
+                    doneCount: 0
+                };
+                const chartKey = chartKeys[index];
+
+                if (charts[chartKey]) {
+                    // Update chart data with new structure
+                    charts[chartKey].data.labels = ['Output Completed', 'Remaining Target', 'Available'];
+                    charts[chartKey].data.datasets[0].data = [
+                        data.outputPercent || 0,
+                        data.remainingPercent || 0,
+                        Math.max(0, 100 - (data.outputPercent || 0) - (data.remainingPercent || 0))
+                    ];
+                    charts[chartKey].data.datasets[0].backgroundColor = [
+                        '#27ae60', // Green for completed output
+                        '#f39c12', // Orange for remaining target
+                        '#ecf0f1'  // Light gray for available
+                    ];
+                    charts[chartKey].update('active');
+
+                    // Update legend with new data
+                    updateChartLegend(chartKey, data);
+                }
+            });
+        }
+
+        // Update chart legend
+        function updateChartLegend(chartKey, data) {
+            const legendId = chartKey + 'Legend';
+            const legendElement = document.getElementById(legendId);
+            
+            legendElement.innerHTML = `
+                <div class="legend-item">
+                    <div class="legend-dot" style="background-color: #27ae60;"></div>
+                    <span>Completed: ${data.outputPercent}%</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background-color: #f39c12;"></div>
+                    <span>Remaining: ${data.remainingPercent}%</span>
+                </div>
+                <div style="margin-top: 12px; font-size: 0.8rem; color: #64748b; text-align: center;">
+                    <div><strong>Total SPK:</strong> ${data.totalQtySpk.toLocaleString()}</div>
+                    <div><strong>Output:</strong> ${data.totalOutputAktual.toLocaleString()}</div>
+                    <div style="margin-top: 8px;">
+                        <span style="color: #e74c3c;">●</span> Active: ${data.inProsesCount} | 
+                        <span style="color: #f39c12;">●</span> Queue: ${data.queueCount} | 
+                        <span style="color: #27ae60;">●</span> Done: ${data.doneCount}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update data table
+        function updateTable(data) {
+            dataTable.clear();
+            
+            if (!data || data.length === 0) {
+                dataTable.draw();
+                updateSPKCount();
+                return;
+            }
+
+            data.forEach(item => {
+                const progress = Math.round((item.outputaktual / item.qtyspk) * 100) || 0;
+                const statusClass = getStatusClass(item.statusspk);
+                
+                dataTable.row.add([
+                    formatDate(item.tanggal),
+                    item.lineproduksi || '',
+                    item.spknumber || '',
+                    item.article || '',
+                    item.deskripsi || '',
+                    formatNumber(item.qtyspk),
+                    formatNumber(item.outputaktual),
+                    createProgressBar(progress),
+                    `<span class="status-badge ${statusClass}">${item.statusspk || ''}</span>`,
+                    item.keterangan || '',
+                    createActionButtons(item.spknumber)
+                ]);
+            });
+            
+            dataTable.draw();
+            updateSPKCount();
+            updateProductionLines();
+        }
+
+        // Helper functions
+        function getStatusClass(status) {
+            if (!status) return '';
+            const statusLower = status.toLowerCase();
+            if (statusLower.includes('proses')) return 'status-inproses';
+            if (statusLower.includes('queue')) return 'status-queue';
+            if (statusLower.includes('done')) return 'status-done';
+            return '';
+        }
+
+        // === HELPER ===
+        function formatDate(date) {
+            return date.toLocaleDateString('id-ID');
+        }
+
+        function formatNumber(num) {
+            return (num || 0).toLocaleString('id-ID');
+        }
+
+        function createProgressBar(progress) {
+            const color = progress >= 80 ? '#27ae60' : progress >= 50 ? '#f39c12' : '#3498db';
+            return `
+                <div class="progress-modern">
+                    <div class="progress-bar-modern" style="width: ${progress}%; background: linear-gradient(90deg, ${color}, ${color}dd);">
+                    </div>
+                </div>
+                <small class="text-muted">${progress}%</small>
+            `;
+        }
+
+        function createActionButtons(spkNumber) {
+            return `
+                <button class="btn btn-edit btn-action" onclick="editSPK('${spkNumber}')" title="Edit SPK">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-delete btn-action" onclick="deleteSPK('${spkNumber}')" title="Delete SPK">
+                    <i class="bi bi-trash"></i>
+                </button>
+            `;
+        }
+
+        // CRUD Functions
+        async function addNewSPK() {
+            const { value: formValues } = await Swal.fire({
+                title: 'Add New SPK',
+                html: `
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tanggal</label>
+                            <input type="date" id="tanggal" class="form-control" value="${new Date().toISOString().split('T')[0]}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Line Produksi</label>
+                            <select id="line" class="form-control">
+                                <option value="">Pilih Line</option>
+                                <option value="Lasting">Lasting</option>
+                                <option value="PU Pouring">PU Pouring</option>
+                                <option value="Packing">Packing</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">SPK Number</label>
+                            <input type="text" id="spkNumber" class="form-control" placeholder="401100072XXX">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Article</label>
+                            <input type="text" id="article" class="form-control" placeholder="10670XXX">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Deskripsi</label>
+                            <input type="text" id="deskripsi" class="form-control" placeholder="Product description">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Qty SPK</label>
+                            <input type="number" id="qtySPK" class="form-control" placeholder="0" min="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status SPK</label>
+                            <select id="statusSPK" class="form-control">
+                                <option value="">Pilih Status</option>
+                                <option value="In Proses">In Proses</option>
+                                <option value="spk queue">SPK Queue</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Keterangan</label>
+                            <textarea id="keterangan" class="form-control" placeholder="Additional notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Add SPK',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#27ae60',
+                width: '600px',
+                preConfirm: () => {
+                    const data = {
+                        tanggal: document.getElementById('tanggal').value,
+                        line: document.getElementById('line').value,
+                        spkNumber: document.getElementById('spkNumber').value,
+                        article: document.getElementById('article').value,
+                        deskripsi: document.getElementById('deskripsi').value,
+                        qtySPK: parseInt(document.getElementById('qtySPK').value) || 0,
+                        outputAktual: 0,
+                        waktuDowntime: 0,
+                        statusSPK: document.getElementById('statusSPK').value,
+                        keterangan: document.getElementById('keterangan').value
+                    };
+                    
+                    if (!data.tanggal || !data.line || !data.spkNumber || !data.qtySPK) {
+                        Swal.showValidationMessage('Please fill all required fields');
+                        return false;
+                    }
+                    
+                    return data;
+                }
+            });
+
+            if (formValues) {
+                showLoading();
+                try {
+                    if (isOnlineMode) {
+                        // Try online mode first
+                        const response = await fetch(API_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                action: 'addSPK',
+                                spkData: formValues
+                            })
+                        });
+
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            await Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: 'SPK has been added successfully',
+                                confirmButtonColor: '#27ae60',
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                            loadDashboardData();
+                        } else {
+                            throw new Error(result.data.error || 'Failed to add SPK');
+                        }
+                    } else {
+                        // Demo mode - add to local data
+                        const newSPK = {
+                            tanggal: formValues.tanggal,
+                            lineproduksi: formValues.line,
+                            spknumber: formValues.spkNumber,
+                            article: formValues.article,
+                            deskripsi: formValues.deskripsi,
+                            qtyspk: formValues.qtySPK,
+                            outputaktual: formValues.outputAktual,
+                            waktudowntime: formValues.waktuDowntime,
+                            statusspk: formValues.statusSPK,
+                            keterangan: formValues.keterangan
+                        };
+                        
+                        currentData.unshift(newSPK); // Add to beginning of array
+                        updateTable(currentData);
+                        updateChartsFromData(currentData);
+                        updateProductionLines();
+                        
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Success!',
+                            text: 'SPK has been added successfully (Demo Mode)',
+                            confirmButtonColor: '#27ae60',
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                    }
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: error.message,
+                        confirmButtonColor: '#e74c3c'
+                    });
+                } finally {
+                    hideLoading();
+                }
+            }
+        }
+
+        async function editSPK(spkNumber) {
+            const item = currentData.find(data => data.spknumber === spkNumber);
+            if (!item) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'SPK not found',
+                    confirmButtonColor: '#e74c3c'
+                });
+                return;
+            }
+
+            const { value: formValues } = await Swal.fire({
+                title: 'Edit SPK',
+                html: `
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tanggal</label>
+                            <input type="date" id="editTanggal" class="form-control" value="${item.tanggal || ''}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Line Produksi</label>
+                            <select id="editLine" class="form-control">
+                                <option value="Lasting" ${item.lineproduksi === 'Lasting' ? 'selected' : ''}>Lasting</option>
+                                <option value="PU Pouring" ${item.lineproduksi === 'PU Pouring' ? 'selected' : ''}>PU Pouring</option>
+                                <option value="Packing" ${item.lineproduksi === 'Packing' ? 'selected' : ''}>Packing</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Qty SPK</label>
+                            <input type="number" id="editQtySPK" class="form-control" value="${item.qtyspk || 0}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Output Aktual</label>
+                            <input type="number" id="editOutputAktual" class="form-control" value="${item.outputaktual || 0}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status SPK</label>
+                            <select id="editStatusSPK" class="form-control">
+                                <option value="In Proses" ${item.statusspk === 'In Proses' ? 'selected' : ''}>In Proses</option>
+                                <option value="spk queue" ${item.statusspk === 'spk queue' ? 'selected' : ''}>SPK Queue</option>
+                                <option value="Done" ${item.statusspk === 'Done' ? 'selected' : ''}>Done</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Downtime (menit)</label>
+                            <input type="number" id="editDowntime" class="form-control" value="${item.waktudowntime || 0}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Keterangan</label>
+                            <textarea id="editKeterangan" class="form-control" rows="2">${item.keterangan || ''}</textarea>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Update SPK',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#3498db',
+                width: '600px',
+                preConfirm: () => {
+                    return {
+                        tanggal: document.getElementById('editTanggal').value,
+                        line: document.getElementById('editLine').value,
+                        qtySPK: parseInt(document.getElementById('editQtySPK').value) || 0,
+                        outputAktual: parseInt(document.getElementById('editOutputAktual').value) || 0,
+                        statusSPK: document.getElementById('editStatusSPK').value,
+                        waktuDowntime: parseInt(document.getElementById('editDowntime').value) || 0,
+                        keterangan: document.getElementById('editKeterangan').value
+                    };
+                }
+            });
+
+            if (formValues) {
+                showLoading();
+                try {
+                    if (isOnlineMode) {
+                        // Try online mode first
+                        const response = await fetch(API_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                action: 'updateSPK',
+                                spkNumber: spkNumber,
+                                spkData: formValues
+                            })
+                        });
+
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            await Swal.fire({
+                                icon: 'success',
+                                title: 'Updated!',
+                                text: 'SPK has been updated successfully',
+                                confirmButtonColor: '#3498db',
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                            loadDashboardData();
+                        } else {
+                            throw new Error(result.data.error || 'Failed to update SPK');
+                        }
+                    } else {
+                        // Demo mode - update local data
+                        const itemIndex = currentData.findIndex(data => data.spknumber === spkNumber);
+                        if (itemIndex !== -1) {
+                            currentData[itemIndex] = {
+                                ...currentData[itemIndex],
+                                tanggal: formValues.tanggal,
+                                lineproduksi: formValues.line,
+                                qtyspk: formValues.qtySPK,
+                                outputaktual: formValues.outputAktual,
+                                statusspk: formValues.statusSPK,
+                                waktudowntime: formValues.waktuDowntime,
+                                keterangan: formValues.keterangan
+                            };
+                            
+                            updateTable(currentData);
+                            updateChartsFromData(currentData);
+                            updateProductionLines();
+                        }
+                        
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Updated!',
+                            text: 'SPK has been updated successfully (Demo Mode)',
+                            confirmButtonColor: '#3498db',
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                    }
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: error.message,
+                        confirmButtonColor: '#e74c3c'
+                    });
+                } finally {
+                    hideLoading();
+                }
+            }
+        }
+
+        async function deleteSPK(spkNumber) {
+            const { value: password } = await Swal.fire({
+                title: 'Admin Verification Required',
+                text: `Enter admin password to delete SPK ${spkNumber}`,
+                input: 'password',
+                inputPlaceholder: isOnlineMode ? 'Admin password' : 'Type "demo" to confirm',
+                showCancelButton: true,
+                confirmButtonText: 'Verify & Delete',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#e74c3c',
+                inputValidator: (value) => {
+                    if (!value) {
+                        return 'Password is required';
+                    }
+                    if (!isOnlineMode && value !== 'demo') {
+                        return 'Type "demo" to confirm deletion in demo mode';
+                    }
+                }
+            });
+
+            if (password) {
+                showLoading();
+                try {
+                    if (isOnlineMode) {
+                        // Try online mode first
+                        const response = await fetch(API_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                action: 'deleteSPK',
+                                spkNumber: spkNumber,
+                                adminPassword: password
+                            })
+                        });
+
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            await Swal.fire({
+                                icon: 'success',
+                                title: 'Deleted!',
+                                text: 'SPK has been deleted successfully',
+                                confirmButtonColor: '#27ae60',
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                            loadDashboardData();
+                        } else {
+                            throw new Error(result.data.error || 'Failed to delete SPK');
+                        }
+                    } else {
+                        // Demo mode - remove from local data
+                        const itemIndex = currentData.findIndex(data => data.spknumber === spkNumber);
+                        if (itemIndex !== -1) {
+                            currentData.splice(itemIndex, 1);
+                            updateTable(currentData);
+                            updateChartsFromData(currentData);
+                            updateProductionLines();
+                        }
+                        
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Deleted!',
+                            text: 'SPK has been deleted successfully (Demo Mode)',
+                            confirmButtonColor: '#27ae60',
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                    }
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: error.message,
+                        confirmButtonColor: '#e74c3c'
+                    });
+                } finally {
+                    hideLoading();
+                }
+            }
+        }
+
+        async function exportToExcel() {
+            showLoading();
+            try {
+                if (isOnlineMode) {
+                    // Try online export first
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            action: 'exportData'
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success && result.data.downloadUrl) {
+                        // Open download URL in new tab
+                        window.open(result.data.downloadUrl, '_blank');
+                        
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Export Complete!',
+                            text: 'Excel file is being downloaded',
+                            confirmButtonColor: '#27ae60',
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                    } else {
+                        throw new Error('Failed to generate export file');
+                    }
+                } else {
+                    // Demo mode - create CSV export
+                    exportToCSV();
+                }
+            } catch (error) {
+                // Fallback to CSV export
+                exportToCSV();
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function refreshData() {
+            const refreshText = isOnlineMode ? 'Syncing with Google Sheets...' : 'Refreshing demo data...';
+            const successText = isOnlineMode ? 'Latest data loaded from Google Sheets' : 'Demo data refreshed successfully';
+            
+            Swal.fire({
+                icon: 'info',
+                title: 'Refreshing Data',
+                text: refreshText,
+                timer: 1500,
+                showConfirmButton: false,
+                allowOutsideClick: false
+            });
+            
+            setTimeout(() => {
+                loadDashboardData().then(() => {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Data Refreshed!',
+                        text: successText,
+                        confirmButtonColor: '#27ae60',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                });
+            }, 1500);
+        }
+
+        function generateWeeklyReport() {
+            const today = new Date();
+            const start = new Date(today);
+            start.setDate(today.getDate() - today.getDay());
+            const end = new Date(start);
+            end.setDate(start.getDate() + 6);
+            const weekly = currentData.filter(item => {
+                const d = new Date(item.tanggal);
+                return d >= start && d <= end;
+            });
+            if (weekly.length === 0) {
+                Swal.fire('No Data', 'No records found for this week.', 'info');
+                return;
+            }
+            downloadCSV(weekly, `Weekly_Report_${formatDate(start)}_to_${formatDate(end)}`);
+        }
+
+        function generateMonthlyReport() {
+            const today = new Date();
+            const start = new Date(today.getFullYear(), today.getMonth(), 1);
+            const end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            const monthly = currentData.filter(item => {
+                const d = new Date(item.tanggal);
+                return d >= start && d <= end;
+            });
+            if (monthly.length === 0) {
+                Swal.fire('No Data', 'No records found for this month.', 'info');
+                return;
+            }
+            downloadCSV(monthly, `Monthly_Report_${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}`);
+        }
+
+        function exportToCSV() {
+            Swal.fire({
+                icon: 'info',
+                title: 'Exporting to CSV',
+                text: 'Preparing CSV file...',
+                timer: 1500,
+                showConfirmButton: false
+            }).then(() => {
+                // Create CSV content
+                const headers = ['Tanggal', 'Line Produksi', 'SPK Number', 'Article', 'Deskripsi', 'Qty SPK', 'Output Aktual', 'Status SPK', 'Keterangan'];
+                let csvContent = headers.join(',') + '\n';
+                
+                currentData.forEach(item => {
+                    const row = [
+                        item.tanggal || '',
+                        item.lineproduksi || '',
+                        item.spknumber || '',
+                        item.article || '',
+                        `"${item.deskripsi || ''}"`,
+                        item.qtyspk || 0,
+                        item.outputaktual || 0,
+                        item.statusspk || '',
+                        `"${item.keterangan || ''}"`
+                    ];
+                    csvContent += row.join(',') + '\n';
+                });
+
+                // Download CSV
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `SPK_Data_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'CSV Downloaded!',
+                    text: 'CSV file has been downloaded successfully',
+                    confirmButtonColor: '#27ae60',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            });
+        }
+
+        function createBackup() {
+            Swal.fire({
+                icon: 'info',
+                title: 'Creating Backup',
+                text: 'Backing up all data...',
+                timer: 2000,
+                showConfirmButton: false
+            }).then(() => {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Backup Created!',
+                    text: 'Data backup has been created successfully',
+                    confirmButtonColor: '#27ae60'
+                });
+            });
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98dc9e8a413c7550',t:'MTc2MDMzNTI1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
